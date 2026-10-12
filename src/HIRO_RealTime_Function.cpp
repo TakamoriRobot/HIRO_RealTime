@@ -69,6 +69,14 @@ int angleToPulse(int angle) {
     return map(angle, 0, 180, 544, 2400);
 }
 
+bool subMovement(HIRO hiro, Servo *servo[], int target[], int increment[], int mods[]) {
+    bool allDone = true;
+    for (int i = 0; i < sizeof(*servo); i++) {
+        allDone = allDone && rtMove(*servo[i], target[i] + mods[i], increment[i]);   
+    }
+    return allDone;
+}
+
 inline void hiroDelay(uint32_t ms) {
 #ifdef __FREERTOS
     if (xTaskGetSchedulerState() == taskSCHEDULER_RUNNING) {
