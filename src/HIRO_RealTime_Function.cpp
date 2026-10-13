@@ -69,10 +69,12 @@ int angleToPulse(int angle) {
     return map(angle, 0, 180, 544, 2400);
 }
 
-bool subMovement(HIRO hiro, Servo *servo[], int target[], int increment[], int mods[]) {
+bool subMovement(HIRO &hiro, Servo *servo[], int target[], int increment[], int mods[], int numServos) {
     bool allDone = true;
-    for (int i = 0; i < sizeof(*servo); i++) {
-        allDone = allDone && rtMove(*servo[i], target[i] + mods[i], increment[i]);   
+    for (int i = 0; i < numServos; i++) {
+        bool rtMoveBool = rtMove(*servo[i], target[i] + mods[i], increment[i]);
+        allDone = allDone && rtMoveBool;
+         
     }
     return allDone;
 }

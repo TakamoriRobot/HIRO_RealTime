@@ -4,9 +4,11 @@
 
 #include <HIRO_RealTime_Functions.h>
 #include <HIRO_RealTime_Walk.h>
+#include <HIRO_Functions.h>
+#include <MotionNode.h>
 
 #include <HIRO.h>
-#include <HIRO_Functions.h>
+
 
 bool neutralStanceRT(HIRO &hiro);
 
@@ -14,8 +16,8 @@ bool neutralStanceRT(HIRO &hiro);
 * HIRO Walk Section 1 Sub 1: HIRO Forwards and Backwards Mobility - Main Functions
 */
 
-void walkForward(HIRO &hiro,int stance, int step, int stride, int speed, int trim);
-void walkBackward(HIRO &hiro,int stance, int step, int stride, int speed, int trim);
+void walkForward(HIRO &hiro,int stance, int step, int stride, int speed, int trim, int mods[], int phase);
+void walkBackward(HIRO &hiro,int stance, int step, int stride, int speed, int trim, int mods[], int phase);
 
 /*
  * HIRO Walk Section 1 Sub 2: HIRO Forwards and Backwards Mobility - Supporting Functions
