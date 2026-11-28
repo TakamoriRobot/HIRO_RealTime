@@ -13,6 +13,7 @@
 #include <Servo.h>
 #include <HIRO.h>
 #include <HIRO_RealTime_Functions.h>
+#include <MotionNode.h>
 #ifdef __FREERTOS
     #include <FreeRTOS.h>
     #include <task.h>
@@ -78,6 +79,8 @@ bool subMovement(HIRO &hiro, Servo *servo[], int target[], int increment[], int 
     }
     return allDone;
 }
+
+
 
 inline void hiroDelay(uint32_t ms) {
 #ifdef __FREERTOS
