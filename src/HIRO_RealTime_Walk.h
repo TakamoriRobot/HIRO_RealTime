@@ -36,15 +36,15 @@ bool swingForward_LFL_RBLRT(HIRO &hiro,int stride, int speed, int trim);
 /*
  *HIRO Walk Section 2 Sub 1: HIRO Clockwise and Couterclockwise Mobility - Main Functions
  */
-void rotateCounterClockwiseRT(HIRO &hiro,int stance, int step, int stride, int speed);
-void rotateClockwiseRT(HIRO &hiro, int stance, int step, int stride, int speed);
+void rotateCounterClockwiseRT(HIRO &hiro, int stance, int step, int stride, int speed, MotionNode *phaseNode);
+void rotateClockwiseRT(HIRO &hiro, int stance, int step, int stride, int speed, MotionNode *phaseNode);
 
 /*
 * HIRO Walk Section 2 Sub 2: HIRO Clockwise and Couterclockwise Mobility - Supporting Functions
 */
 
-void counterClockwiseTwist_RFL_LBLRT(HIRO &hiro, int stride,int speed);
-void counterClockwiseTwist_LFL_RBLRT(HIRO &hiro,int stride,int speed);
+bool counterClockwiseTwist_RFL_LBLRT(HIRO &hiro, int stride, int speed);
+bool counterClockwiseTwist_LFL_RBLRT(HIRO &hiro, int stride, int speed);
 
 
 
