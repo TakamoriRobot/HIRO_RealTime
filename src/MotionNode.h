@@ -8,11 +8,13 @@ class MotionNode
         MotionNode* nextNode;
 
     public:
-        getNextNode();
-        setNextNode(MotionNode* next);
-        getStep();
-        setStep(int step);
-        ~MotionNode::MotionNode()
-}
+        MotionNode(int step);
+        MotionNode* getNextNode();
+        void setNextNode(MotionNode* next);
+        int getStep();
+        void setStep(int step);
+        ~MotionNode();
+        void detachBody();
+};
 
 #endif

@@ -2,7 +2,7 @@
 #include <HIRO_RealTime_Functions.h>
 #include <HIRO.h>
 #include <HIRO_Functions.h>
-
+#include <MotionNode.h>
 
 
 
@@ -24,7 +24,7 @@ bool neutralStanceRT(HIRO &hiro){
 HIRO Walk Section 1 Sub 1: HIRO Forwards and Backwards Mobility - Main Functions
 */
 
-void walkForwardRT(HIRO &hiro, int stance, int step, int stride, int speed, int trim, int mods[], int phase)
+void walkForwardRT(HIRO &hiro, int stance, int step, int stride, int speed, int trim, MotionNode* phaseNode)
 {
     //@brief This function makes H.I.R.O. walk forward using a dynamic gait.
     //@param HIRO &hiro: H.I.R.O. object.
@@ -33,20 +33,28 @@ void walkForwardRT(HIRO &hiro, int stance, int step, int stride, int speed, int 
     //@param stride: shoulder angle change when taking a step.
     //@param speed: leg speed.
     //@param trim: Trim adjustment in the walk to adjust for any left or right variance
-    switch (phase)
+    if(phaseNode->getNextNode() == nullptr){
+        phaseNode->setNextNode(new MotionNode(0));
+    }
+    bool phaseDone = false;
+    switch (phaseNode->getStep())
     {
-    case 1:
-        rightStepForwardRT(hiro, stance, step, stride, speed, trim, mods[], phase);
+    case 0:
+        phaseDone = rightStepForwardRT(hiro, stance, step, stride, speed, trim, phaseNode->getNextNode());
         break;
-    case 2:
-        leftStepForwardRT(hiro, stance, step, stride, speed, trim, mods[], phase);
+    case 1:
+        phaseDone = leftStepForwardRT(hiro, stance, step, stride, speed, trim, phaseNode->getNextNode());
         break;
     default:
         break;
     }
+    if (phaseDone){
+        phaseNode->setStep((phaseNode->getStep() + 1) % 2);
+    }
+    
 }
 
-    void walkBackwardRT(HIRO & hiro, int stance, int step, int stride, int speed, int trim, int mods[], int phase)
+    void walkBackwardRT(HIRO & hiro, int stance, int step, int stride, int speed, int trim, MotionNode *phaseNode)
     {
         //@brief This function makes H.I.R.O. walk backward using a dynamic gait.
         //@param HIRO &hiro: H.I.R.O. object.
@@ -54,183 +62,138 @@ void walkForwardRT(HIRO &hiro, int stance, int step, int stride, int speed, int 
         //@param step: leg angle change when taking a step.
         //@param stride: shoulder angle change when taking a step.
         //@param speed: leg speed.
-        rightStepBackwardRT(hiro, stance, step, stride, speed, trim);
-        leftStepBackwardRT(hiro, stance, step, stride, speed, trim);
+        //rightStepBackwardRT(hiro, stance, step, stride, speed, trim, phaseNode);
+        //leftStepBackwardRT(hiro, stance, step, stride, speed, trim, phaseNode);
     }
     /*
     HIRO Walk Section 1 Sub 2: HIRO Forwards and Backwards Mobility - Supporting Functions
     */
 
-    void rightStepForwardRT(HIRO & hiro, int stance, int step, int stride, int speed, int trim)
+    bool rightStepForwardRT(HIRO &hiro, int stance, int step, int stride, int speed, int trim, MotionNode* phaseNode)
+    {
+
+        bool phaseDone = false;
+        bool subMoveDone = false;
+        switch (phaseNode->getStep())
+        {
+        case 0:
+            phaseDone = raise_RFL_LBLRT(hiro, step, speed);
+            subMoveDone = false;
+            break;
+        case 1:
+            phaseDone = swingForward_RFL_LBLRT(hiro, stride, speed, trim);
+            subMoveDone = false;
+            break;
+        case 2:
+            phaseDone = lower_RFL_LBLRT(hiro, stance, speed);
+            subMoveDone = true;
+            break;
+        default:
+            break;
+        }
+        if (phaseDone)
+        {
+            phaseNode->setStep((phaseNode->getStep() + 1) % 3);
+        }
+        return phaseDone && subMoveDone;
+    }
+
+    bool leftStepForwardRT(HIRO & hiro, int stance, int step, int stride, int speed, int trim, MotionNode* phaseNode)
+    {
+      
+        bool phaseDone = false;
+        bool subMoveDone = false;
+        switch (phaseNode->getStep())
+        {
+        case 0:
+            phaseDone = raise_LFL_RBLRT(hiro, step, speed);
+            subMoveDone = false;
+            break;
+        case 1:
+            phaseDone = swingForward_LFL_RBLRT(hiro, stride, speed, trim);
+            subMoveDone = false;
+            break;
+        case 2:
+            phaseDone = lower_LFL_RBLRT(hiro, stance, speed);
+            subMoveDone = true;
+            break;
+        default:
+            break;
+        }
+        if (phaseDone)
+        {
+            phaseNode->setStep((phaseNode->getStep() + 1) % 3);
+        } 
+        return phaseDone && subMoveDone; 
+    }
+
+    void rightStepBackwardRT(HIRO & hiro, int stance, int step, int stride, int speed, int trim, MotionNode* phaseNode)
     {
         raise_RFL_LBLRT(hiro, step, speed);
-        swingForward_RFL_LBLRT(hiro, stride, speed, trim);
+        swingForward_LFL_RBLRT(hiro, stride, speed, trim);
         lower_RFL_LBLRT(hiro, stance, speed);
     }
 
-    void leftStepForwardRT(HIRO & hiro, int stance, int step, int stride, int speed, int trim)
-    {
-        raise_LFL_RBLRT(hiro, step, speed);
-        swingForward_LFL_RBLRT(hiro, stride, speed, trim);
-        lower_LFL_RBLRT(hiro, stance, speed);
-    }
-
-    void rightStepBackwardRT(HIRO & hiro, int stance, int step, int stride, int speed, int trim)
-    {
-        raise_RFL_LBLRT(hiro, step, speed);
-        swingForward_LFL_RBLRT(hiro, stride, speed, trim);
-        lower_RFL_LBLRT(hiro, stance, speed);
-    }
-
-    void leftStepBackwardRT(HIRO & hiro, int stance, int step, int stride, int speed, int trim)
+    void leftStepBackwardRT(HIRO & hiro, int stance, int step, int stride, int speed, int trim, MotionNode* phaseNode)
     {
         raise_LFL_RBLRT(hiro, step, speed);
         swingForward_RFL_LBLRT(hiro, stride, speed, trim);
         lower_LFL_RBLRT(hiro, stance, speed);
     }
 
-    void raise_RFL_LBLRT(HIRO & hiro, int step, int speed)
+    bool raise_RFL_LBLRT(HIRO & hiro, int step, int speed)
     {
-        bool rfsb = false;
-        bool rflb = false;
-        bool rbsb = false;
-        bool rblb = false;
-        bool lfsb = false;
-        bool lflb = false;
-        bool lbsb = false;
-        bool lblb = false;
-        int counter = 0;
-        while (!rflb && !lflb)
-        {
-            if (counter > 90)
-            {
-                break;
-            }
-            rflb = move(hiro.rfl, 90 - step, speed);
-            lblb = move(hiro.lbl, 90 + step, speed);
-            counter++;
-        }
+        Servo* servos[] = {&hiro.rfl, &hiro.lbl};
+        int targetAngles[] = {90 -step, 90 + step};
+        int increments[] = {speed, speed};
+        int mods[] = {0, 0};
+        return subMovement(hiro, servos, targetAngles, increments, mods, 2);  
     }
 
-    void raise_LFL_RBLRT(HIRO & hiro, int step, int speed)
+    bool raise_LFL_RBLRT(HIRO & hiro, int step, int speed)
     {
-        bool rfsb = false;
-        bool rflb = false;
-        bool rbsb = false;
-        bool rblb = false;
-        bool lfsb = false;
-        bool lflb = false;
-        bool lbsb = false;
-        bool lblb = false;
-        int counter = 0;
-        while (!lflb && !rflb)
-        {
-            /*if(counter > 80){
-              break;
-            }*/
-            lflb = move(hiro.lfl, 90 + step, speed);
-            rblb = move(hiro.rbl, 90 - step, speed);
-            counter++;
-        }
+        Servo* servos[] = {&hiro.lfl, &hiro.rbl};
+        int targetAngles[] = {90 + step, 90 - step};
+        int increments[] = {speed, speed};
+        int mods[] = {0, 0};
+        return subMovement(hiro, servos, targetAngles, increments, mods, 2);
     }
 
-    void lower_RFL_LBLRT(HIRO & hiro, int stance, int speed)
+    bool lower_RFL_LBLRT(HIRO & hiro, int stance, int speed)
     {
-        bool rfsb = false;
-        bool rflb = false;
-        bool rbsb = false;
-        bool rblb = false;
-        bool lfsb = false;
-        bool lflb = false;
-        bool lbsb = false;
-        bool lblb = false;
-        int counter = 0;
-        while (!rflb && !lflb)
-        {
-            if (counter > 90)
-            {
-                break;
-            }
-            rflb = move(hiro.rfl, 0 + stance, speed);
-            lblb = move(hiro.lbl, 180 - stance, speed);
-            counter++;
-        }
+        Servo* servos[] = {&hiro.rfl, &hiro.lbl};
+        int targetAngles[] = {0 + stance, 180 - stance};
+        int increments[] = {speed, speed};
+        int mods[] = {0, 0};
+        return subMovement(hiro, servos, targetAngles, increments, mods, 2);
     }
 
-    void lower_LFL_RBLRT(HIRO & hiro, int stance, int speed)
+    bool lower_LFL_RBLRT(HIRO & hiro, int stance, int speed)
     {
-        bool rfsb = false;
-        bool rflb = false;
-        bool rbsb = false;
-        bool rblb = false;
-        bool lfsb = false;
-        bool lflb = false;
-        bool lbsb = false;
-        bool lblb = false;
-        int counter = 0;
-        while (!lflb && !rflb)
-        {
-            if (counter > 90)
-            {
-                break;
-            }
-            lflb = move(hiro.lfl, 180 - stance, speed);
-            rblb = move(hiro.rbl, 0 + stance, speed);
-            counter++;
-        }
+        Servo* servos[] = {&hiro.lfl, &hiro.rbl};
+        int targetAngles[] = { 180 - stance, 0 + stance};
+        int increments[] = {speed, speed};
+        int mods[] = {0, 0};
+        return subMovement(hiro, servos, targetAngles, increments, mods, 2);
     }
 
-    void swingForward_RFL_LBLRT(HIRO & hiro, int stride, int speed, int trim)
+    bool swingForward_RFL_LBLRT(HIRO & hiro, int stride, int speed, int trim)
     {
-        bool rfsb = false;
-        bool rflb = false;
-        bool rbsb = false;
-        bool rblb = false;
-        bool lfsb = false;
-        bool lflb = false;
-        bool lbsb = false;
-        bool lblb = false;
-        int counter = 0;
-        while (!rfsb || !lbsb || !lfsb || !rbsb)
-        {
-            if (counter > 90)
-            {
-                break;
-            }
-
-            rfsb = move(hiro.rfs, (90 + stride + trim), speed);
-            lbsb = move(hiro.lbs, (90 - stride + trim), speed);
-            lfsb = move(hiro.lfs, (90 + stride + trim), speed);
-            rbsb = move(hiro.rbs, (90 - stride + trim), speed);
-            counter++;
-        }
+        Servo* servos[] = {&hiro.rfs, &hiro.lbs, &hiro.lfs, &hiro.rbs};
+        int targetAngles[] = {90 + stride + trim, 90 - stride + trim, 90 + stride + trim, 90 - stride + trim};
+        int increments[] = {speed, speed, speed, speed};
+        int mods[] = {0, 0, 0, 0};
+        return subMovement(hiro, servos, targetAngles, increments, mods, 4);
     }
 
-    void swingForward_LFL_RBLRT(HIRO & hiro, int stride, int speed, int trim)
+    bool swingForward_LFL_RBLRT(HIRO & hiro, int stride, int speed, int trim)
     {
-        bool rfsb = false;
-        bool rflb = false;
-        bool rbsb = false;
-        bool rblb = false;
-        bool lfsb = false;
-        bool lflb = false;
-        bool lbsb = false;
-        bool lblb = false;
-        int counter = 0;
-        while (!rfsb || !lbsb || !lfsb || !rbsb)
-        {
-            if (counter > 90)
-            {
-                break;
-            }
-
-            rfsb = move(hiro.rfs, (90 - stride + trim), speed);
-            lbsb = move(hiro.lbs, (90 + stride + trim), speed);
-            lfsb = move(hiro.lfs, (90 - stride + trim), speed);
-            rbsb = move(hiro.rbs, (90 + stride + trim), speed);
-
-            counter++;
-        }
+        Servo* servos[] = {&hiro.rfs, &hiro.lbs, &hiro.lfs, &hiro.rbs};
+        int targetAngles[] = {90 - stride + trim, 90 + stride + trim, 90 - stride + trim, 90 + stride + trim};
+        int increments[] = {speed, speed, speed, speed};
+        int mods[] = {0, 0, 0, 0};
+        return subMovement(hiro, servos, targetAngles, increments, mods, 4);
+        
     }
 
     /*
@@ -239,7 +202,7 @@ void walkForwardRT(HIRO &hiro, int stance, int step, int stride, int speed, int 
 
     void rotateCounterClockwiseRT(HIRO & hiro, int stance, int step, int stride, int speed)
     {
-        //@brief This function rotates H.I.R.O. counter clockwise using a dynamic gait.
+     /*   //@brief This function rotates H.I.R.O. counter clockwise using a dynamic gait.
         //@param stance: beginning feet angle..
         //@param step: leg angle change when taking a step.
         //@param stride: shoulder angle change when taking a step.
@@ -250,7 +213,7 @@ void walkForwardRT(HIRO &hiro, int stance, int step, int stride, int speed, int 
         lower_RFL_LBLRT(hiro, stance, speed);
         raise_LFL_RBLRT(hiro, step, speed);
         counterClockwiseTwist_LFL_RBLRT(hiro, stride, speed);
-        lower_LFL_RBLRT(hiro, stance, speed);
+        lower_LFL_RBLRT(hiro, stance, speed);*/
     }
 
     void rotateClockwiseRT(HIRO & hiro, int stance, int step, int stride, int speed)
@@ -261,12 +224,12 @@ void walkForwardRT(HIRO &hiro, int stance, int step, int stride, int speed, int 
         //@param stride: shoulder angle change when taking a step.
         //@param speed: leg speed.
 
-        raise_RFL_LBLRT(hiro, step, speed);
+      /*  raise_RFL_LBLRT(hiro, step, speed);
         counterClockwiseTwist_LFL_RBLRT(hiro, stride, speed);
         lower_RFL_LBLRT(hiro, stance, speed);
         raise_LFL_RBLRT(hiro, step, speed);
         counterClockwiseTwist_RFL_LBLRT(hiro, stride, speed);
-        lower_LFL_RBLRT(hiro, stance, speed);
+        lower_LFL_RBLRT(hiro, stance, speed);*/
     }
 
     /*
@@ -275,7 +238,7 @@ void walkForwardRT(HIRO &hiro, int stance, int step, int stride, int speed, int 
 
     void counterClockwiseTwist_RFL_LBLRT(HIRO & hiro, int stride, int speed)
     {
-        bool rfsb = false;
+        /*bool rfsb = false;
         bool rflb = false;
         bool rbsb = false;
         bool rblb = false;
@@ -295,12 +258,12 @@ void walkForwardRT(HIRO &hiro, int stance, int step, int stride, int speed, int 
             lfsb = move(hiro.lfs, (90 - stride), speed);
             rbsb = move(hiro.rbs, (90 - stride), speed);
             counter++;
-        }
+        }*/
     }
 
     void counterClockwiseTwist_LFL_RBLRT(HIRO & hiro, int stride, int speed)
     {
-        bool rfsb = false;
+       /* bool rfsb = false;
         bool rflb = false;
         bool rbsb = false;
         bool rblb = false;
@@ -320,5 +283,5 @@ void walkForwardRT(HIRO &hiro, int stance, int step, int stride, int speed, int 
             lfsb = move(hiro.lfs, (90 + stride), speed);
             rbsb = move(hiro.rbs, (90 + stride), speed);
             counter++;
-        }
+        }*/
     }

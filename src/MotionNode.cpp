@@ -1,4 +1,5 @@
 
+#include <MotionNode.h>
 
 MotionNode::MotionNode(int step)
 {   
@@ -10,10 +11,9 @@ MotionNode* MotionNode::getNextNode()
 {
     return this->nextNode;
 }
-~MotionNode::MotionNode()
+MotionNode::~MotionNode()
 {
-    delete nextNode;
-    delete step;
+
 }
 
 void MotionNode::setNextNode(MotionNode* next)
@@ -31,7 +31,7 @@ int MotionNode::getStep()
     return this->step;
 }
 
-int MotionNode::detachBody(){
+void MotionNode::detachBody(){
     while(this->nextNode != nullptr){
         MotionNode* temp = this->nextNode;
         this->nextNode = this->nextNode->nextNode;
