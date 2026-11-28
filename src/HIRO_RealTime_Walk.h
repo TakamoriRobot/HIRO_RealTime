@@ -23,8 +23,8 @@ void walkBackwardRT(HIRO &hiro,int stance, int step, int stride, int speed, int 
  */
 bool rightStepForwardRT(HIRO &hiro, int stance, int step, int stride, int speed, int trim, MotionNode* phaseNode);
 bool leftStepForwardRT(HIRO &hiro, int stance, int step, int stride, int speed, int trim, MotionNode* phaseNode);
-void rightStepBackwardRT(HIRO &hiro, int stance, int step, int stride, int speed, int trim, MotionNode* phaseNode);
-void leftStepBackwardRT(HIRO &hiro, int stance, int step, int stride, int speed, int trim, MotionNode* phaseNode);
+bool rightStepBackwardRT(HIRO &hiro, int stance, int step, int stride, int speed, int trim, MotionNode* phaseNode);
+bool leftStepBackwardRT(HIRO &hiro, int stance, int step, int stride, int speed, int trim, MotionNode* phaseNode);
 bool raise_RFL_LBLRT(HIRO & hiro, int step, int speed);
 bool raise_LFL_RBLRT(HIRO &hiro, int step, int speed);
 bool lower_LFL_RBLRT(HIRO &hiro, int stance, int speed);
