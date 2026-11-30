@@ -1,3 +1,14 @@
+/*
+ * File Name: HIRO_RealTime_Walk.cpp
+ * Description: Library for real-time control and movement for H.I.R.O. Model TR-01-A  Unit by Takamori Robot
+ * File Description: This file contains the function implementations for the HIRO_RealTime_Walk library, which provides real-time interruptable 
+ * control and movement functions for the H.I.R.O. Model TR-01-A robotics platform.
+ * Author: Joseph Casebeer, Takamori Robot
+ * Date Created: November 30th 2026.
+ * Website: https://www.takamorirobot.com
+ */
+
+
 #include <HIRO_RealTime_Walk.h>
 #include <HIRO_RealTime_Functions.h>
 #include <HIRO.h>
@@ -29,6 +40,7 @@ void walkForwardRT(HIRO &hiro, int stance, int step, int stride, int speed, int 
     //@param stride: shoulder angle change when taking a step.
     //@param speed: leg speed.
     //@param trim: Trim adjustment in the walk to adjust for any left or right variance
+    //@param phaseNode: MotionNode linkedList node object to track the current phase of the walk cycle.
     if (phaseNode->getNextNode() == nullptr)
     {
         phaseNode->setNextNode(new MotionNode(0));
@@ -59,8 +71,9 @@ void walkBackwardRT(HIRO &hiro, int stance, int step, int stride, int speed, int
     //@param step: leg angle change when taking a step.
     //@param stride: shoulder angle change when taking a step.
     //@param speed: leg speed.
-    // rightStepBackwardRT(hiro, stance, step, stride, speed, trim, phaseNode);
-    // leftStepBackwardRT(hiro, stance, step, stride, speed, trim, phaseNode);
+    //@param trim: Trim adjustment in the walk to adjust for any left or right variance
+    //@param phaseNode: MotionNode linkedList node object to track the current phase of the walk cycle.
+   
 
     if (phaseNode->getNextNode() == nullptr)
     {

@@ -1,9 +1,23 @@
+
+/*
+ * File Name: LoopCounter.cpp
+ * Description: Library for real-time control and movement for H.I.R.O. Model TR-01-A  Unit by Takamori Robot
+ * File Description: This file contains the implementation for the LoopCounter class, which is used to count the number of loops in a motion sequence. 
+ * The LoopCounter class is used in conjunction with the MotionNode class to track the number of times a motion sequence has been executed in real-time.
+ * Author: Joseph Casebeer, Takamori Robot
+ * Date Created: November 30th 2026.
+ * Website: https://www.takamorirobot.com
+ */
+
 #include <LoopCounter.h>
 
 LoopCounter::LoopCounter(int counter, MotionNode* node)
 {
     this->counter = counter;
     this->node = node;
+    this->stateInitialized = false;
+    this->previousState = "";
+    this->firstState = "";
 }
 
 void LoopCounter::increment()
@@ -37,7 +51,10 @@ int LoopCounter::getCount()
 
 void LoopCounter::reset()
 {
-    counter = 0;
+    this->counter = 0;
+    this->stateInitialized = false;
+    this->previousState = "";
+    this->firstState = "";
 }
 
 void LoopCounter::setHeadNode(MotionNode* node)

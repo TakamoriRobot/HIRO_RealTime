@@ -1,3 +1,14 @@
+/*
+ * File Name: HIRO_RealTime_Walk.h
+ * Description: Library for real-time control and movement for H.I.R.O. Model TR-01-A  Unit by Takamori Robot
+ * File Description: This file contains the function declarations for the HIRO_RealTime_Walk library, which provides real-time interruptable 
+ * control and movement functions for the H.I.R.O. Model TR-01-A robotics platform.
+ * Author: Joseph Casebeer, Takamori Robot
+ * Date Created: November 30th 2026.
+ * Website: https://www.takamorirobot.com
+ */
+
+
 #ifndef HIRO_RealTime_Walk_h
 #define HIRO_RealTime_Walk_h
 
