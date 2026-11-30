@@ -2,8 +2,9 @@
 
 [HIRO Real Time](https://github.com/TakamoriOne/HIRO_RealTime) is an Arduino library for interruptible, real-time movement control on the H.I.R.O. Model TR-01-A robotics platform.
 
-It builds on the [HIRO](https://github.com/TakamoriOne/HIRO) library and adds incremental servo movement, persistent motion phases, and interruptible walking and rotation routines for the Raspberry Pi Pico (`rp2040`) platform.
+It builds on the [HIRO](https://github.com/TakamoriOne/HIRO) library and adds incremental servo movement, persistent motion phases, and interruptible walking and rotation routines for the Raspberry Pi Pico (`rp2350`) platform.
 
+You can find more info at [Takamori Robot ](https://www.takamorirobot.com)
 ## Features
 
 - Incremental servo movement with `rtMove`
@@ -51,42 +52,92 @@ Restart the Arduino IDE after installation.
 
 ## Quick Start
 
-Include both libraries, initialize your existing `HIRO` object, and keep calling the movement function from `loop()`:
+The included [`HIRO_RealTime_Serial`](/C:/Users/josep/Documents/Arduino/libraries/HIRO_RealTime/examples/HIRO_RealTime_Serial/HIRO_RealTime_Serial.ino) example demonstrates interruptible movement from the Serial Monitor on an RP2035:
 
 ```cpp
 #include <HIRO.h>
+#include <HIRO_Motion.h>
 #include <HIRO_RealTime.h>
+#include <FreeRTOS.h>
+#include <task.h>
 
 HIRO hiro;
-MotionNode walkPhase(0);
 
-void setup()
-{
-    // Perform the normal servo setup and HIRO initialization required by
-    // your HIRO library and hardware configuration.
+void hiroMotion(void *param) {
+  (void)param;
+  int currentCommand = 0;
+  MotionNode headNode(0);
+  LoopCounter counter(0, &headNode);
 
-    while (!neutralStanceRT(hiro))
-    {
-        // Repeat neutralStanceRT() until all servos reach the target.
-        delay(1);
+  while (true) {
+    if (Serial.available() > 1) {
+      currentCommand = Serial.parseInt();
+      Serial.println(currentCommand);
+      counter.reset();
+      headNode.setStep(0);
+    } else if (counter.getCount() > 3) {
+      currentCommand = 0;
+      counter.reset();
     }
+
+    switch (currentCommand) {
+      case 0:
+        neutralStanceRT(hiro);
+        break;
+      case 1:
+        walkForwardRT(hiro, 0, 60, 25, 8, 0, &headNode);
+        break;
+      case 2:
+        walkBackwardRT(hiro, 0, 60, 25, 8, 0, &headNode);
+        break;
+      case 3:
+        rotateCounterClockwiseRT(hiro, 0, 60, 25, 8, &headNode);
+        break;
+      case 4:
+        rotateClockwiseRT(hiro, 0, 60, 25, 8, &headNode);
+        break;
+      default:
+        neutralStanceRT(hiro);
+        vTaskDelay(10);
+        break;
+    }
+
+    counter.updateLoop();
+  }
 }
 
-void loop()
-{
-    walkForwardRT(
-        hiro,
-        20,   // stance
-        15,   // step
-        25,   // stride
-        4,    // speed
-        0,    // trim
-        &walkPhase
-    );
+void setup() {
+  hiro.begin();
+  Serial.begin(9600);
+
+  pinMode(LED_BUILTIN, OUTPUT);
+
+  TaskHandle_t hiroMotionTask;
+  xTaskCreate(hiroMotion, "HIRO Motion", 2048, nullptr, 1, &hiroMotionTask);
+
+  neutralStance(hiro);
+
+  while (!Serial) {
+    ; // Wait for native USB serial to connect, if required.
+  }
+
+  Serial.println("Hello! My name is H.I.R.O!");
 }
+
+void loop() {}
 ```
 
-The movement functions are designed to be called repeatedly. Do not call blocking setup routines or recreate `MotionNode` objects inside `loop()`; each call advances the current phase toward completion.
+Send `0`–`4` through the Arduino Serial Monitor:
+
+| Command | Action |
+|---|---|
+| `0` | Neutral stance |
+| `1` | Walk forward |
+| `2` | Walk backward |
+| `3` | Rotate counterclockwise |
+| `4` | Rotate clockwise |
+
+Movement continues in a FreeRTOS task, while each call updates the current `MotionNode` phase. Sending a new command replaces the active movement and resets the motion state. The complete example also includes status LED tasks and is available in [`examples/HIRO_RealTime_Serial/`](/C:/Users/josep/Documents/Arduino/libraries/HIRO_RealTime/examples/HIRO_RealTime_Serial).
 
 ## Core API
 
